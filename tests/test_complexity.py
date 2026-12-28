@@ -53,3 +53,8 @@ def test_wrapper():
         mocked_tracer.return_value.end_trace.assert_called_once()
         mocked_tracer.return_value.get_footprint.assert_called_once()
         mocked_add.assert_called_once_with(res)
+
+
+def test_complexity_checker_without_measurements():
+    checker = TimeComplexityChecker()
+    assert checker.determine_complexity() is None

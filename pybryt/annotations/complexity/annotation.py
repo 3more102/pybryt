@@ -99,7 +99,7 @@ class TimeComplexity(ComplexityAnnotation):
         :py:obj:`complexities.complexity_classes<pybryt.complexities.complexity_classes>` against
         this data. Returns a result indicating whether the closest-matched complexity class was the
         one asserted in this annotation's ``complexity`` field. The ``value`` of the result object
-        is set to the matching complexity class.
+        is set to the matching complexity class, or None when there are no matching measurements.
 
         Args:
             footprint (:py:class:`pybryt.execution.memory_footprint.MemoryFootprint`): the
@@ -118,6 +118,9 @@ class TimeComplexity(ComplexityAnnotation):
                 continue
 
             complexity_data[mfp_val.value.n] = mfp_val.value.stop - mfp_val.value.start
+
+        if not complexity_data:
+            return AnnotationResult(False, self)
 
         best_res = None
         complexities: List[cplx.complexity] = cplx.complexity_classes + self.addl_complexities

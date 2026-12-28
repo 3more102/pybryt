@@ -64,13 +64,13 @@ class TimeComplexityChecker:
         """
         self.results.append(result)
 
-    def determine_complexity(self) -> cplx.complexity:
+    def determine_complexity(self) -> Optional[cplx.complexity]:
         """
         Determine the best-matched complexity class based on the results collected.
 
         Returns:
             :py:class:`pybryt.annotations.complexity.complexities.complexity`: the complexity class
-            corresponding to the best-matched complexity
+            corresponding to the best-matched complexity, or None when there are no matching measurements
         """
         annot = TimeComplexity(cplx.constant, name=self.name)
         footprint = MemoryFootprint.from_values(

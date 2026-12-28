@@ -134,3 +134,18 @@ def test_complexity_union():
 
     with pytest.raises(TypeError):
         cplx.ComplexityUnion.from_or(1, cplx.constant)
+
+
+@pytest.mark.parametrize("expected", [cplx.constant, cplx.linear, cplx.constant | cplx.linear])
+@pytest.mark.parametrize("unrelated", [False, True])
+def test_time_complexity_without_matching_measurements(expected, unrelated):
+    annotation = pybryt.TimeComplexity(expected, name="target")
+    footprint = generate_complexity_footprint("other", lambda n: n) if unrelated else \
+        pybryt.MemoryFootprint.from_values()
+    if unrelated:
+        footprint.add_value(123, 10)
+
+    result = annotation.check(footprint)
+
+    assert not result.satisfied
+    assert result.value is None
