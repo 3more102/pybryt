@@ -107,7 +107,12 @@ class UnassignedVarWrapper(ast.NodeTransformer):
                     overwrite_index = getattr(curr, attr).index(node)
 
             body_child = None
+            child = node
             while not isinstance(curr, ast.Module):
+                if isinstance(curr, ast.IfExp) and curr.test is not child:
+                    # Only one alternative is evaluated in a conditional
+                    # expression. Keep calls and operators in that branch.
+                    return node
                 if hasattr(curr.parent, "body") and not (hasattr(curr.parent, "test") and \
                         curr.parent.test == curr) and body_child is None and \
                         not (isinstance(curr.parent, ast.For) and curr.parent.iter == curr):
@@ -117,7 +122,7 @@ class UnassignedVarWrapper(ast.NodeTransformer):
                 if any(isinstance(curr, t) for t in type(self)._skip_node_types):
                     return node
 
-                curr = curr.parent
+                child, curr = curr, curr.parent
 
             curr = body_child
             is_else = False

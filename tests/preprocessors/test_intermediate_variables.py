@@ -78,3 +78,27 @@ def test_preprocessor():
             var_CUZREN = f(l)
             l = any(var_CUZREN)
     """).strip()
+
+
+def test_conditional_expression_evaluates_only_selected_branch():
+    source = dedent("""\
+        calls = []
+        def value(name):
+            calls.append(name)
+            return 2
+
+        def condition():
+            calls.append("condition")
+            return True
+
+        left = value("left") + 10 if condition() else value("skipped right") + 20
+        right = value("skipped left") + 30 if not condition() else value("right") + 40
+    """)
+    nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(source)])
+    actual = {}
+    IntermediateVariablePreprocessor().preprocess(nb)
+    exec(nb.cells[0].source, actual)
+
+    assert actual["left"] == 12
+    assert actual["right"] == 42
+    assert actual["calls"] == ["condition", "left", "condition", "right"]
