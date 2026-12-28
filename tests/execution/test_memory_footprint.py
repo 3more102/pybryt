@@ -132,6 +132,45 @@ def test_values():
     assert footprint.get_value(1).event == Event.LINE_AND_RETURN
 
 
+def test_clear_allows_readding_previously_seen_values():
+    """Clearing values must also reset the deduplication index."""
+    footprint = MemoryFootprint()
+    footprint.add_value("old", 1, Event.LINE)
+    footprint.add_call("trace.py", "f")
+    footprint.add_imports("math")
+    footprint.offset_counter(7)
+    footprint.set_initial_conditions({"x": 1})
+
+    footprint.clear()
+    assert len(footprint) == 0
+
+    footprint.add_value("old", 8, Event.RETURN)
+    assert len(footprint) == 1
+    assert footprint.get_value(0) == MemoryFootprintValue("old", 8, Event.RETURN)
+
+    # Deduplication still works normally after the reset.
+    footprint.add_value("old", 9, Event.LINE)
+    assert len(footprint) == 1
+    assert footprint.get_value(0) == MemoryFootprintValue("old", 8, Event.LINE_AND_RETURN)
+    assert footprint.calls == [("trace.py", "f")]
+    assert footprint.imports == {"math"}
+    assert footprint.counter.get_value() == 7
+    assert footprint.get_initial_conditions() == {"x": 1}
+
+
+def test_clear_does_not_alias_a_new_value_at_a_stale_index():
+    footprint = MemoryFootprint()
+    footprint.add_value("old", 1, Event.LINE)
+    footprint.clear()
+    footprint.add_value("new", 2, Event.LINE)
+    footprint.add_value("old", 3, Event.RETURN)
+
+    assert list(footprint) == [
+        MemoryFootprintValue("new", 2, Event.LINE),
+        MemoryFootprintValue("old", 3, Event.RETURN),
+    ]
+
+
 def test_calls():
     """
     Test call tracking for the ``MemoryFootprint`` class.

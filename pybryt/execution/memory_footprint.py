@@ -304,8 +304,10 @@ class MemoryFootprint:
 
     def clear(self) -> None:
         """
+        Clear recorded values and their deduplication index.
         """
         self.values.clear()
+        self._value_indices_by_hash.clear()
 
     def set_initial_conditions(self, initial_conditions: Dict[str, Any]) -> None:
         """
