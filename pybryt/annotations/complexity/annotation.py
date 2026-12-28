@@ -2,7 +2,7 @@
 
 __all__ = ["ComplexityAnnotation", "TimeComplexity"]
 
-from typing import Any, List, Union
+from typing import Any, List, Optional, Union
 
 from . import complexities as cplx
 
@@ -40,7 +40,7 @@ class ComplexityAnnotation(Annotation):
     def __init__(
         self,
         complexity: Union[cplx.complexity, cplx.ComplexityUnion],
-        addl_complexities: List[cplx.complexity] = [],
+        addl_complexities: Optional[List[cplx.complexity]] = None,
         **kwargs,
     ):
         if "name" not in kwargs:
@@ -50,7 +50,7 @@ class ComplexityAnnotation(Annotation):
                 not isinstance(complexity, cplx.ComplexityUnion):
             raise ValueError(f"Invalid valid for argument 'complexity': {complexity}")
         self.complexity = complexity
-        self.addl_complexities = addl_complexities
+        self.addl_complexities = [] if addl_complexities is None else list(addl_complexities)
         super().__init__(**kwargs)
 
     @property
@@ -109,8 +109,9 @@ class TimeComplexity(ComplexityAnnotation):
             :py:class:`AnnotationResult`: the results of this annotation against ``footprint``
         """
         is_union = isinstance(self.complexity, cplx.ComplexityUnion)
+        additional = list(self.addl_complexities)
         if not is_union and self.complexity not in cplx.complexity_classes:
-            self.addl_complexities.insert(0, self.complexity)
+            additional.insert(0, self.complexity)
 
         complexity_data = {}
         for mfp_val in footprint:
@@ -120,7 +121,7 @@ class TimeComplexity(ComplexityAnnotation):
             complexity_data[mfp_val.value.n] = mfp_val.value.stop - mfp_val.value.start
 
         best_res = None
-        complexities: List[cplx.complexity] = cplx.complexity_classes + self.addl_complexities
+        complexities: List[cplx.complexity] = cplx.complexity_classes + additional
         for complexity in complexities:
             result = complexity(complexity_data)
 
