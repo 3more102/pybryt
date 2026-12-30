@@ -224,3 +224,27 @@ def test_initial_conditions():
 
     fp.set_initial_conditions(new_ics)
     assert fp.get_initial_conditions() == ics
+
+
+def test_combine_preserves_recorded_calls():
+    """Combining runs keeps call order, including repeated calls."""
+    left = MemoryFootprint()
+    left.add_value(1, timestamp=2)
+    left.add_call("left.py", "start")
+    left.add_call("shared.py", "helper")
+    empty = MemoryFootprint()
+    right = MemoryFootprint()
+    right.add_call("shared.py", "helper")
+    right.add_call("right.py", "finish")
+    right.add_value(2, timestamp=3)
+    combined = MemoryFootprint.combine(left, empty, right)
+    assert combined.calls == [
+        ("left.py", "start"),
+        ("shared.py", "helper"),
+        ("shared.py", "helper"),
+        ("right.py", "finish"),
+    ]
+    assert left.calls == [("left.py", "start"), ("shared.py", "helper")]
+    assert right.calls == [("shared.py", "helper"), ("right.py", "finish")]
+    assert empty.calls == []
+    assert MemoryFootprint.combine().calls == []

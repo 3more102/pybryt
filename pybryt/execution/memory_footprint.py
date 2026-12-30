@@ -180,7 +180,8 @@ class MemoryFootprint:
         seen = set()          # set to track which values we've seen
         timestamp_offset = 0  # offset for timestamps in the new memory footprint
         for fp in footprints:
-            map(lambda c: new_fp.add_call(*c), fp.calls)
+            for call in fp.calls:
+                new_fp.add_call(*call)
             for fp_val in fp:
                 h = pickle_and_hash(fp_val.value)
                 if h not in seen:
