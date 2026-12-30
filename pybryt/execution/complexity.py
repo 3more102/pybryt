@@ -85,12 +85,14 @@ class check_time_complexity:
             self.footprint = get_active_footprint()
             self.start_steps = self.footprint.counter.get_value()
 
+        self._previous_tracing_enabled = COMPLEXITY_TRACING_ENABLED
         COMPLEXITY_TRACING_ENABLED = True
 
     def __exit__(self, exc_type, exc_value, traceback):
         global COMPLEXITY_TRACING_ENABLED
 
-        COMPLEXITY_TRACING_ENABLED = False
+        # An outer complexity block may still be active.
+        COMPLEXITY_TRACING_ENABLED = self._previous_tracing_enabled
 
         if self.start_steps is not None:
             end_steps = self.footprint.counter.get_value()
