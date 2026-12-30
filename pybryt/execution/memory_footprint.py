@@ -300,7 +300,15 @@ class MemoryFootprint:
         """
         Filter any unpickleable objects out of the list of value-timestamp tuples in-place.
         """
+        # Preserve the association with the original tracked occurrence,
+        # including when explicit duplicate observations are retained.
+        tracked = {id(self.values[index]): key
+                   for key, index in self._value_indices_by_hash.items()
+                   if index < len(self.values)}
         filter_pickleable_list(self.values)
+        self._value_indices_by_hash = {tracked[id(value)]: index
+                                       for index, value in enumerate(self.values)
+                                       if id(value) in tracked}
 
     def clear(self) -> None:
         """

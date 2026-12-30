@@ -224,3 +224,23 @@ def test_initial_conditions():
 
     fp.set_initial_conditions(new_ics)
     assert fp.get_initial_conditions() == ics
+
+
+def test_filter_unpickleable_reindexes_existing_values():
+    class Unpickleable:
+        def __reduce__(self):
+            raise TypeError("cannot pickle")
+
+    footprint = MemoryFootprint()
+    footprint.add_value("first", timestamp=1, event=Event.LINE)
+    footprint.add_value(Unpickleable(), timestamp=2, allow_duplicates=True)
+    footprint.add_value("last", timestamp=3, event=Event.LINE)
+    footprint.add_value("last", timestamp=4, allow_duplicates=True)
+    footprint.filter_out_unpickleable_values()
+    footprint.add_value("last", timestamp=5, event=Event.RETURN)
+
+    assert [(v.value, v.timestamp, v.event) for v in footprint] == [
+        ("first", 1, Event.LINE),
+        ("last", 3, Event.LINE_AND_RETURN),
+        ("last", 4, None),
+    ]
