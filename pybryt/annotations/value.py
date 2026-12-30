@@ -218,7 +218,7 @@ class Value(Annotation):
 
         return self.invariants == other.invariants and vals_equal and \
             self.atol == other.atol and self.rtol == other.rtol and \
-            self.equivalence_fn == self.equivalence_fn
+            self.equivalence_fn == other.equivalence_fn
 
     def check_against(self, other_value: Any) -> bool:
         """
