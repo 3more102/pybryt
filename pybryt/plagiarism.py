@@ -16,15 +16,16 @@ def create_references(student_impls: List["StudentImplementation"], frac=0.25, s
     if seed is not None:
         random.seed(seed)
 
-    # TODO: this doesn't work with the new MemoryFootprint API
-    values = [[t[0] for t in stu.values if t[0] is not None] for stu in student_impls]
+    values = [[entry.value for entry in stu.footprint
+               if not filter_none or entry.value is not None]
+              for stu in student_impls]
 
     k = int(min([len(v) for v in values]) * frac)
     
     refs = []
-    for stu, vals in zip(student_impls, values):
+    for i, vals in enumerate(values):
         ref_values = random.sample(vals, k)
-        refs.append(ReferenceImplementation([Value(v) for v in ref_values]))
+        refs.append(ReferenceImplementation(f"plagiarism_{i}", [Value(v) for v in ref_values]))
 
     return refs
 
