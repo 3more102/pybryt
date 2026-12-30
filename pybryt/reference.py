@@ -162,34 +162,35 @@ class ReferenceImplementation(Serializable):
         """
         Annotation.reset_tracked_annotations()
 
-        if isinstance(path_or_nb, str) and os.path.splitext(path_or_nb)[1] != ".ipynb":
-            with open(path_or_nb) as f:
-                source = f.read()
-        else:
-            source = notebook_to_string(path_or_nb)
-
-        if isinstance(path_or_nb, str) and "name" not in kwargs:
-            kwargs["name"] = get_stem(path_or_nb)
-
-        env = {}
-        exec(source, env)
-
-        refs = []
-        for _, v in env.items():
-            if isinstance(v, cls):
-                refs.append(v)
-
-        if not refs:
-            if not Annotation.get_tracked_annotations():
-                warnings.warn(f"Could not find any reference implementations in " \
-                    f"{path_or_nb if isinstance(path_or_nb, str) else 'the provided notebook'}")
+        try:
+            if isinstance(path_or_nb, str) and os.path.splitext(path_or_nb)[1] != ".ipynb":
+                with open(path_or_nb) as f:
+                    source = f.read()
             else:
-                name = kwargs.pop("name", None)
-                if name is None:
-                    raise ValueError("No name specified for the reference being compiled")
-                refs = [cls(name, deepcopy(Annotation.get_tracked_annotations()), **kwargs)]
+                source = notebook_to_string(path_or_nb)
 
-        Annotation.reset_tracked_annotations()
+            if isinstance(path_or_nb, str) and "name" not in kwargs:
+                kwargs["name"] = get_stem(path_or_nb)
+
+            env = {}
+            exec(source, env)
+
+            refs = []
+            for _, v in env.items():
+                if isinstance(v, cls):
+                    refs.append(v)
+
+            if not refs:
+                if not Annotation.get_tracked_annotations():
+                    warnings.warn(f"Could not find any reference implementations in " \
+                        f"{path_or_nb if isinstance(path_or_nb, str) else 'the provided notebook'}")
+                else:
+                    name = kwargs.pop("name", None)
+                    if name is None:
+                        raise ValueError("No name specified for the reference being compiled")
+                    refs = [cls(name, deepcopy(Annotation.get_tracked_annotations()), **kwargs)]
+        finally:
+            Annotation.reset_tracked_annotations()
         
         if len(refs) == 1:
             return refs[0]
