@@ -371,6 +371,9 @@ class MemoryFootprintIterator:
         self.footprint = footprint
         self._index = start
 
+    def __iter__(self) -> "MemoryFootprintIterator":
+        return self
+
     def __next__(self) -> MemoryFootprintValue:
         if self._index < len(self.footprint):
             value = self.footprint.get_value(self._index)

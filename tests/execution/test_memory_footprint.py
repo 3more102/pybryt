@@ -224,3 +224,23 @@ def test_initial_conditions():
 
     fp.set_initial_conditions(new_ics)
     assert fp.get_initial_conditions() == ics
+
+
+def test_iterator_is_its_own_iterable():
+    """Iterators preserve their position when passed to another consumer."""
+    vals = generate_values()
+    fp = MemoryFootprint.from_values(*vals)
+    iterator = iter(fp)
+    assert iter(iterator) is iterator
+    assert next(iterator) == vals[0]
+    assert list(iterator) == vals[1:]
+    assert list(iterator) == []
+    assert list(fp) == vals
+
+
+def test_iterator_can_be_used_with_zip():
+    vals = generate_values()
+    fp = MemoryFootprint.from_values(*vals)
+    iterator = iter(fp)
+    assert list(zip(iterator, range(len(vals)))) == list(zip(vals, range(len(vals))))
+    assert list(iterator) == []
