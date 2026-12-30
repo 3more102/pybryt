@@ -43,7 +43,7 @@ class ImportFindingPreprocessor(AbstractPreprocessor):
 
     def preprocess(self, nb: nbformat.NotebookNode) -> nbformat.NotebookNode:
         """
-        Populate ``self.imports`` by walking the AST of each code cell.
+        Replace ``self.imports`` with the imports found in this notebook.
 
         Args:
             nb (``nbformat.NotebookNode``): the notebook to be preprocessed
@@ -51,6 +51,7 @@ class ImportFindingPreprocessor(AbstractPreprocessor):
         Returns:
             ``nbformat.NotebookNode``: the notebook, unchanged
         """
+        imports = set()
         for cell in nb['cells']:
             if cell['cell_type'] == 'code':
                 code = cell['source']
@@ -58,6 +59,7 @@ class ImportFindingPreprocessor(AbstractPreprocessor):
                 tree = ast.parse(code)
                 import_finder = ImportFinder()
                 import_finder.visit(tree)
-                self.imports.update(import_finder.imports)
+                imports.update(import_finder.imports)
 
+        self.imports = imports
         return nb
