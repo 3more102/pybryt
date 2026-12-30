@@ -81,6 +81,16 @@ class InitialCondition:
             raise ValueError(f"The provided values do not have key '{self.name}'")
 
         ret = self.supply_value(vals[self.name])
+        # Follow plain aliases iteratively. Keep transformed expressions and
+        # subclass dispatch on the existing evaluation path.
+        seen = set()
+        while isinstance(ret, type(self)) and type(ret) is InitialCondition and not ret.transforms:
+            if ret.name in seen:
+                raise ValueError(f"Cyclic initial condition alias '{ret.name}'")
+            seen.add(ret.name)
+            if ret.name not in vals:
+                raise ValueError(f"The provided values do not have key '{ret.name}'")
+            ret = vals[ret.name]
         if isinstance(ret, type(self)):
             ret = ret.supply_values(vals)
 
