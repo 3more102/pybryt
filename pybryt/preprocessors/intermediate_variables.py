@@ -172,6 +172,12 @@ class UnassignedVarWrapper(ast.NodeTransformer):
                     new_if.parent = parent
                     self.insertions[i] = (parent, attr, idx, new_if, orig_node, body_child, name_node)
 
+    def visit_Assert(self, node):
+        # An assertion's message is lazy, and the entire statement is omitted
+        # when Python runs with optimization enabled. Hoisting either part
+        # into an unconditional assignment changes program behavior.
+        return node
+
     def visit_Call(self, node):
         """
         Transforms all ``Call`` nodes if necessary.
