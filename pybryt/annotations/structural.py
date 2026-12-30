@@ -180,7 +180,7 @@ class _StructuralPattern:
             _parents=self._parents,
             _curr=self._curr,
             _unnamed_attrs=self._unnamed_attrs.copy(),
-            _elements=list(elements),
+            _elements=self._elements + list(elements),
             **self._named_attrs,
         )
 
