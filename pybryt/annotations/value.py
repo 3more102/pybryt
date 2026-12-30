@@ -354,6 +354,9 @@ class Value(Annotation):
                         else:
                             res = value == other_value
                     else:
+                        # Numeric tolerance does not imply broadcasting to another shape.
+                        if np.shape(value) != np.shape(other_value):
+                            return False
                         res = np.allclose(value, other_value, atol=atol, rtol=rtol)
 
                 else:
