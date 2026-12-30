@@ -172,6 +172,14 @@ class UnassignedVarWrapper(ast.NodeTransformer):
                     new_if.parent = parent
                     self.insertions[i] = (parent, attr, idx, new_if, orig_node, body_child, name_node)
 
+    def visit_Compare(self, node):
+        # Chained comparisons evaluate operands lazily, once per operand.
+        # Hoisting calls from the chain would evaluate later operands even
+        # when an earlier comparison is false. Keep the chain intact.
+        if len(node.ops) > 1:
+            return node
+        return self.generic_visit(node)
+
     def visit_Call(self, node):
         """
         Transforms all ``Call`` nodes if necessary.
