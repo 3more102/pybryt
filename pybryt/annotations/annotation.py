@@ -77,13 +77,18 @@ class Annotation(ABC):
             return
 
         for child in self.children:
-            try:
-                _TRACKED_ANNOTATIONS.remove(child)
-            except ValueError:
-                pass
+            self._untrack(child)
         
         _TRACKED_ANNOTATIONS.append(self)
     
+    @staticmethod
+    def _untrack(annotation: "Annotation") -> None:
+        """Remove a specific tracked annotation instance, not an equal one."""
+        for index, tracked in enumerate(_TRACKED_ANNOTATIONS):
+            if tracked is annotation:
+                del _TRACKED_ANNOTATIONS[index]
+                break
+
     @staticmethod
     def get_tracked_annotations() -> List["Annotation"]:
         """

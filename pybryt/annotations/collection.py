@@ -117,10 +117,7 @@ class Collection(Annotation):
             raise TypeError(f"{annotation} is not an annotation")
 
         self._annotations.append(annotation)
-        try:
-            self.get_tracked_annotations().remove(annotation)
-        except ValueError:  # pragma: no cover
-            pass
+        self._untrack(annotation)
 
     def remove(self, annotation: Annotation) -> None:
         """
