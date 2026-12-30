@@ -6,7 +6,7 @@ from dataclasses import astuple, dataclass
 from enum import Enum
 from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
-from ..utils import filter_pickleable_list, pickle_and_hash
+from ..utils import UnpickleableError, filter_pickleable_list, pickle_and_hash
 
 
 class Event(Enum):
@@ -158,6 +158,12 @@ class MemoryFootprint:
 
         footprint = cls()
         footprint.values.extend(values)
+        for index, (value, _, _) in enumerate(values):
+            try:
+                footprint._value_indices_by_hash.setdefault(pickle_and_hash(value), index)
+            except UnpickleableError:
+                # Preserve supplied observations even when they cannot be indexed.
+                pass
         footprint.offset_counter(footprint.num_steps)
         return footprint
 
