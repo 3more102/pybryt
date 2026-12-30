@@ -316,13 +316,13 @@ class AnnotationResult:
 
     def __init__(
         self, satisfied: Optional[bool], annotation: Annotation, value: Any = None, timestamp: int = -1, 
-        children: List["AnnotationResult"] = [],
+        children: Optional[List["AnnotationResult"]] = None,
     ):
         self._satisfied = satisfied
         self.annotation = annotation
         self._value = value
         self.timestamp = timestamp
-        self.children = children
+        self.children = [] if children is None else children
 
     def __repr__(self):
         return f"AnnotationResult(satisfied={self.satisfied}, annotation={self.annotation})"
