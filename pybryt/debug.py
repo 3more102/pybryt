@@ -44,5 +44,7 @@ def debug_mode() -> None:
     even if it was enabled before the context was entered.
     """
     enable_debug_mode()
-    yield
-    disable_debug_mode()
+    try:
+        yield
+    finally:
+        disable_debug_mode()
