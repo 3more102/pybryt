@@ -28,6 +28,9 @@ class ImportFinder(ast.NodeVisitor):
         Visit an import from statement and collect the names of the imported modules
         """
         self.imports.add(node.module)
+        if node.level == 0:
+            # Match the top-level package tracking used by visit_Import and tracing.
+            self.imports.add(node.module.split(".")[0])
 
 
 class ImportFindingPreprocessor(AbstractPreprocessor):
