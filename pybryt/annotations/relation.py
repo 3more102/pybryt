@@ -181,8 +181,8 @@ class XorAnnotation(RelationalAnnotation):
             :py:class:`Annotation<pybryt.Annotation>` constructor
     """
 
-    def __init__(self, *annotations):
-        super().__init__(*annotations)
+    def __init__(self, *annotations, **kwargs):
+        super().__init__(*annotations, **kwargs)
         assert len(self._annotations) == 2, "Cannot use xor with more than two annotations"
 
     def check(self, footprint: MemoryFootprint) -> "AnnotationResult":
