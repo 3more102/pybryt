@@ -120,15 +120,13 @@ class UnassignedVarWrapper(ast.NodeTransformer):
                 curr = curr.parent
 
             curr = body_child
-            is_else = False
-            try:
-                idx = curr.parent.body.index(curr)
-            except ValueError:
-                if isinstance(curr.parent, ast.If):
-                    idx = curr.parent.orelse.index(curr)
-                    is_else = True
-                else: # pragma: no cover
-                    raise
+            # Keep the extracted expression within the statement suite in
+            # which it originally executes (including loop else and finally).
+            suite = next((
+                attr for attr in ("body", "orelse", "finalbody")
+                if curr in getattr(curr.parent, attr, ())
+            ), "body")
+            idx = getattr(curr.parent, suite).index(curr)
 
             curr = curr.parent
             new_assign = ast.Assign([ast.Name(vn, ast.Store())], node)
@@ -138,10 +136,7 @@ class UnassignedVarWrapper(ast.NodeTransformer):
             new_name.parent = node.parent
             node.parent = new_assign
 
-            if is_else:
-                self.insertions.append((curr, "orelse", idx, new_assign, node, body_child, new_name))
-            else:
-                self.insertions.append((curr, "body", idx, new_assign, node, body_child, new_name))
+            self.insertions.append((curr, suite, idx, new_assign, node, body_child, new_name))
 
             self.visit(new_assign)
 
