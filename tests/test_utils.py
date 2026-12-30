@@ -81,3 +81,25 @@ def test_save_notebook():
                 v = save_notebook(ntf.name, timeout=1)
                 mocked_pub.assert_called()
                 assert not v
+
+
+@pytest.mark.parametrize("replace", [True, False])
+def test_save_notebook_observes_changed_file(tmp_path, replace):
+    path = tmp_path / "saved.ipynb"
+    path.write_bytes(b"original")
+    replacement = tmp_path / "replacement.ipynb"
+
+    def save(_display):
+        if replace:
+            replacement.write_bytes(b"updated")
+            replacement.replace(path)
+        else:
+            path.write_bytes(b"updated")
+
+    # Simulate the notebook frontend completing the save, without a live frontend.
+    with mock.patch("pybryt.utils.get_ipython", return_value=True), \
+         mock.patch("pybryt.utils.publish_display_data", side_effect=save), \
+         mock.patch("pybryt.utils.time.sleep"), \
+         mock.patch("pybryt.utils.time.time_ns", side_effect=[0, 0, 20_000_000_000]):
+        assert save_notebook(path, timeout=10)
+    assert path.read_bytes() == b"updated"
