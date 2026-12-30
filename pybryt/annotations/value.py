@@ -315,6 +315,18 @@ class Value(Annotation):
             except AttributeError:
                 return False
 
+        # Use Python integers for integer-array differences. Fixed-width
+        # subtraction and tolerance bounds can wrap at either dtype limit.
+        if (isinstance(value, np.ndarray) and isinstance(other_value, np.ndarray)
+                and value.dtype.kind in "iu" and other_value.dtype.kind in "iu"
+                and isinstance(atol, numbers.Real) and isinstance(rtol, numbers.Real)):
+            reference = np.asarray(value, dtype=object)
+            observed = np.asarray(other_value, dtype=object)
+            abs_tol = atol.item() if isinstance(atol, np.generic) else atol
+            rel_tol = rtol.item() if isinstance(rtol, np.generic) else rtol
+            return bool(np.all(np.abs(reference - observed) <=
+                               abs_tol + rel_tol * np.abs(reference)))
+
         try:
             ub, lb = value + atol, value - atol
             ub += rtol * np.abs(value)
